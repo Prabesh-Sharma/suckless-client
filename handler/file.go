@@ -10,12 +10,14 @@ import (
 )
 
 type TorrentFile struct {
-	Announce    string
-	InfoHash    [20]byte
-	PieceHashes [][20]byte
-	PieceLength int
-	Length      int
-	Name        string
+	Announce     string
+	AnnounceList [][]any
+	InfoHash     [20]byte
+	PieceHashes  [][20]byte
+	PieceLength  int
+	Length       int
+	Name         string
+	PeerID       [20]byte
 }
 
 func NewTorrentFile() *TorrentFile {
@@ -47,6 +49,12 @@ func (tf *TorrentFile) TorrentFileHandler(TorFilePath string) error {
 		return fmt.Errorf("typecasting failed announce")
 	}
 	tf.Announce = announce
+
+	// announcelist, ok := filedict["announce-list"].([][]any)
+	// if !ok {
+	// 	return fmt.errorf("typecasting failed announcelist")
+	// }
+	// tf.announcelist = announcelist
 
 	infoDict, ok := fileDict["info"].(map[string]any)
 	if !ok {
@@ -94,6 +102,9 @@ func arrangePieceHashes(data any) ([][20]byte, error) {
 		return [][20]byte{}, fmt.Errorf("typecasting error raw")
 	}
 	pieceHashes := make([][20]byte, 0, len(raw)/20)
+	if len(raw)%20 != 0 {
+		return [][20]byte{}, fmt.Errorf("piece hashes should be multiple of 20 not %d", len(raw))
+	}
 	for i := 0; i < len(raw); i += 20 {
 		pieceHashes = append(pieceHashes, [20]byte(raw[i:i+20]))
 	}

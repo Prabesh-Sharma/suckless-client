@@ -4,6 +4,7 @@ import (
 	"fmt"
 
 	"github.com/Prabesh-Sharma/suckless-client/handler"
+	"github.com/Prabesh-Sharma/suckless-client/peer"
 )
 
 func main() {
@@ -12,5 +13,9 @@ func main() {
 	if err != nil {
 		fmt.Println(err)
 	}
-	fmt.Printf("%+v\n", tf)
+	peers, err := peer.DiscoverPeers(tf)
+	if err != nil {
+		fmt.Println(err)
+	}
+	fmt.Printf("%+v", peers)
 }
